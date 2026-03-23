@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AntimatterAI — State of Disruption</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ─── TOKENS ─── */
+:root {
+  --bg: #04060f;
+  --bg2: #070b18;
+  --surface: #0d1225;
+  --surface2: #111829;
+  --border: rgba(0,212,255,0.12);
+  --text: #e8edf5;
+  --muted: #7a8499;
+  --faint: #3a4155;
+  --cyan: #00d4ff;
+  --purple: #7c3aed;
+  --pink: #ff2d78;
+  --green: #00ff9d;
+  --gold: #f5c842;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --glow-cyan: 0 0 32px rgba(0,212,255,0.25);
+  --glow-purple: 0 0 32px rgba(124,58,237,0.3);
+  --glow-pink: 0 0 32px rgba(255,45,120,0.25);
+  --transition: 220ms cubic-bezier(0.16,1,0.3,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-font-smoothing:antialiased;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6;}
+img,svg,canvas{display:block;}
+::selection{background:rgba(0,212,255,0.25);color:#fff;}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--cyan);border-radius:2px;}
+
+/* ─── NOISE OVERLAY ─── */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:256px 256px;mix-blend-mode:overlay;
+}
+
+/* ─── NAV ─── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 clamp(1rem,4vw,3rem);height:64px;
+  background:rgba(4,6,15,0.85);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{display:flex;align-items:center;gap:10px;font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:2px;color:var(--cyan);text-decoration:none;}
+.nav-logo-mark{width:32px;height:32px;position:relative;}
+.nav-links{display:flex;gap:2px;}
+.nav-link{
+  padding:6px 14px;font-size:0.78rem;font-weight:500;letter-spacing:0.04em;text-transform:uppercase;
+  color:var(--muted);text-decoration:none;border-radius:var(--r-sm);
+  transition:color var(--transition),background var(--transition);
+}
+.nav-link:hover,.nav-link.active{color:var(--cyan);background:rgba(0,212,255,0.08);}
+.nav-cta{
+  padding:8px 20px;font-size:0.78rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;
+  color:#000;background:var(--cyan);border-radius:var(--r-sm);text-decoration:none;
+  transition:box-shadow var(--transition),transform var(--transition);
+}
+.nav-cta:hover{box-shadow:var(--glow-cyan);transform:translateY(-1px);}
+
+/* ─── LAYOUT ─── */
+main{padding-top:64px;}
+section{
+  position:relative;
+  padding:clamp(4rem,8vw,7rem) clamp(1.25rem,5vw,3rem);
+  max-width:1200px;margin:0 auto;
+}
+section.full-bleed{max-width:none;padding-left:0;padding-right:0;}
+.section-inner{max-width:1200px;margin:0 auto;padding:0 clamp(1.25rem,5vw,3rem);}
+.section-label{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:0.72rem;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;
+  color:var(--cyan);margin-bottom:1.25rem;
+}
+.section-label::before{content:'';width:20px;height:1px;background:var(--cyan);}
+h2.section-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(2.2rem,5vw,3.8rem);letter-spacing:0.04em;line-height:1.05;
+  color:var(--text);margin-bottom:0.5rem;
+}
+h2.section-title span{color:var(--cyan);}
+.section-sub{font-size:clamp(1rem,1.5vw,1.15rem);color:var(--muted);max-width:60ch;margin-bottom:2.5rem;}
+
+/* ─── HERO ─── */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;position:relative;overflow:hidden;
+  padding:calc(64px + 3rem) clamp(1.25rem,5vw,3rem) 4rem;
+}
+.hero-bg{position:absolute;inset:0;z-index:0;overflow:hidden;}
+.hero-blob{position:absolute;border-radius:50%;filter:blur(120px);animation:blobFloat 12s ease-in-out infinite;}
+@keyframes blobFloat{
+  0%,100%{transform:translate(0,0) scale(1);}
+  33%{transform:translate(-60px,-40px) scale(1.1);}
+  66%{transform:translate(50px,30px) scale(0.92);}
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(0,212,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.04) 1px,transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 50%,black 40%,transparent 100%);
+}
+.hero-content{position:relative;z-index:2;}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:6px 18px;border-radius:var(--r-full,999px);
+  border:1px solid rgba(0,212,255,0.25);background:rgba(0,212,255,0.05);
+  font-size:0.75rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--cyan);
+  margin-bottom:1.75rem;
+}
+.hero-eyebrow-dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(0.8);}}
+h1.hero-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(3.5rem,10vw,8rem);letter-spacing:0.05em;line-height:1;
+  background:linear-gradient(135deg,var(--cyan) 0%,var(--purple) 50%,var(--pink) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:0.4em;
+}
+.hero-sub{
+  font-size:clamp(1.1rem,2vw,1.4rem);color:var(--muted);max-width:55ch;margin:0 auto 2.5rem;font-weight:300;
+}
+.hero-sub strong{color:var(--text);font-weight:600;}
+.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;}
+.btn-primary{
+  padding:14px 32px;font-size:0.9rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;
+  color:#000;background:var(--cyan);border-radius:var(--r-sm);text-decoration:none;
+  transition:box-shadow var(--transition),transform var(--transition);
+}
+.btn-primary:hover{box-shadow:var(--glow-cyan);transform:translateY(-2px);}
+.btn-secondary{
+  padding:14px 32px;font-size:0.9rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;
+  color:var(--cyan);border:1px solid rgba(0,212,255,0.35);background:rgba(0,212,255,0.05);
+  border-radius:var(--r-sm);text-decoration:none;
+  transition:background var(--transition),box-shadow var(--transition),transform var(--transition);
+}
+.btn-secondary:hover{background:rgba(0,212,255,0.12);box-shadow:var(--glow-cyan);transform:translateY(-2px);}
+.hero-scroll{margin-top:4rem;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--faint);font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;}
+.scroll-line{width:1px;height:48px;background:linear-gradient(to bottom,var(--cyan),transparent);animation:scrollPulse 2s ease-in-out infinite;}
+@keyframes scrollPulse{0%,100%{opacity:0.4;}50%{opacity:1;}}
+
+/* ─── STAT COUNTERS ─── */
+.stats-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr));
+  gap:1.5rem;margin-bottom:3rem;
+}
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:1.5rem;position:relative;overflow:hidden;
+  transition:transform var(--transition),box-shadow var(--transition);
+}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--cyan),var(--purple));
+}
+.stat-card:hover{transform:translateY(-4px);box-shadow:var(--glow-cyan);}
+.stat-value{
+  font-family:'Bebas Neue',sans-serif;font-size:clamp(2rem,4vw,3rem);
+  line-height:1;letter-spacing:0.02em;
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.stat-label{font-size:0.8rem;color:var(--muted);margin-top:0.4rem;font-weight:500;}
+.stat-source{font-size:0.7rem;color:var(--faint);margin-top:0.25rem;}
+
+/* ─── QUOTE BLOCK ─── */
+.quote-block{
+  background:linear-gradient(135deg,rgba(0,212,255,0.05),rgba(124,58,237,0.05));
+  border:1px solid rgba(0,212,255,0.15);border-left:3px solid var(--cyan);
+  border-radius:var(--r-lg);padding:2rem 2.5rem;margin:2rem 0;
+}
+.quote-block p{font-size:clamp(1rem,2vw,1.25rem);font-style:italic;color:var(--text);font-weight:300;}
+
+/* ─── CHART CONTAINERS ─── */
+.chart-wrap{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:2rem;position:relative;
+}
+.chart-title{font-size:0.85rem;font-weight:600;color:var(--text);margin-bottom:1.25rem;letter-spacing:0.02em;}
+.chart-source{font-size:0.7rem;color:var(--faint);margin-top:1rem;text-align:right;}
+.charts-2col{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(480px,100%),1fr));gap:1.5rem;}
+.charts-3col{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:1.5rem;}
+
+/* ─── ADOPTION PROGRESS ─── */
+.adoption-track{margin:1.5rem 0;}
+.adoption-row{display:flex;align-items:center;gap:1rem;margin-bottom:1rem;}
+.adoption-label{width:60px;font-size:0.75rem;font-weight:700;color:var(--cyan);text-align:right;flex-shrink:0;}
+.adoption-bar-bg{flex:1;height:28px;background:rgba(255,255,255,0.05);border-radius:4px;overflow:hidden;}
+.adoption-bar-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:10px;font-size:0.75rem;font-weight:700;color:#000;width:0%;transition:width 1.4s cubic-bezier(0.16,1,0.3,1);}
+.adoption-caption{flex-shrink:0;font-size:0.75rem;color:var(--muted);width:140px;}
+
+/* ─── VENDOR MATRIX ─── */
+.matrix-table{width:100%;border-collapse:collapse;}
+.matrix-table th{
+  font-size:0.75rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;
+  color:var(--muted);padding:10px 14px;border-bottom:1px solid var(--border);text-align:left;
+}
+.matrix-table td{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,0.04);font-size:0.9rem;}
+.matrix-table tr.highlight-row td{background:rgba(0,212,255,0.05);}
+.matrix-table tr.highlight-row .company-name{color:var(--cyan);font-weight:700;}
+.score-bar-wrap{display:flex;align-items:center;gap:10px;}
+.score-bar-bg{width:120px;height:8px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden;}
+.score-bar-fill{height:100%;border-radius:4px;}
+.score-num{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--text);}
+.score-perfect .score-bar-fill{background:linear-gradient(90deg,var(--cyan),var(--green));}
+.score-perfect .score-num{color:var(--cyan);}
+.score-normal .score-bar-fill{background:var(--faint);}
+
+/* ─── PILLARS ─── */
+.pillars-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:1rem;margin-top:1.5rem;}
+.pillar-card{
+  background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-md);
+  padding:1.25rem;
+  transition:transform var(--transition),box-shadow var(--transition);
+}
+.pillar-card:hover{transform:translateY(-3px);box-shadow:var(--glow-purple);}
+.pillar-num{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:var(--purple);line-height:1;}
+.pillar-title{font-size:0.9rem;font-weight:700;color:var(--text);margin-top:0.25rem;}
+.pillar-desc{font-size:0.8rem;color:var(--muted);margin-top:0.4rem;}
+
+/* ─── PRODUCTS GRID ─── */
+.products-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));
+  gap:1rem;margin-top:1.5rem;
+}
+.product-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:1.5rem;position:relative;overflow:hidden;
+  transition:transform var(--transition),box-shadow var(--transition),border-color var(--transition);
+}
+.product-card:hover{transform:translateY(-4px);box-shadow:var(--glow-purple);border-color:rgba(124,58,237,0.4);}
+.product-card::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--purple),var(--pink));
+}
+.product-icon{font-size:2rem;margin-bottom:0.75rem;}
+.product-name{font-size:1rem;font-weight:700;color:var(--text);}
+.product-desc{font-size:0.8rem;color:var(--muted);margin-top:0.4rem;}
+.product-badge{
+  display:inline-block;margin-top:0.75rem;
+  padding:3px 10px;border-radius:999px;font-size:0.68rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;
+}
+.badge-live{background:rgba(0,255,157,0.12);color:var(--green);}
+.badge-pipeline{background:rgba(0,212,255,0.12);color:var(--cyan);}
+
+/* ─── IP TABLE ─── */
+.ip-table{width:100%;border-collapse:collapse;margin-top:1rem;}
+.ip-table th{font-size:0.75rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);padding:10px 16px;border-bottom:1px solid var(--border);text-align:left;}
+.ip-table td{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.04);font-size:0.9rem;}
+.ip-table .total-row td{border-top:1px solid rgba(0,212,255,0.25);padding-top:18px;font-weight:700;}
+.ip-cost{font-weight:600;color:var(--text);}
+.ip-bar-bg{width:160px;height:6px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:10px;}
+.ip-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--cyan),var(--purple));}
+
+/* ─── CLINIX METRICS ─── */
+.velocity-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:1.25rem;margin-top:1.5rem;}
+.velocity-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.5rem;
+}
+.velocity-label{font-size:0.78rem;font-weight:600;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:0.75rem;}
+.velocity-row{display:flex;align-items:center;gap:10px;margin-bottom:0.5rem;}
+.velocity-name{font-size:0.82rem;color:var(--muted);width:130px;flex-shrink:0;}
+.velocity-bar-bg{flex:1;height:10px;background:rgba(255,255,255,0.05);border-radius:5px;overflow:hidden;}
+.velocity-bar-fill{height:100%;border-radius:5px;}
+.bar-us{background:linear-gradient(90deg,var(--cyan),var(--green));}
+.bar-q1{background:rgba(124,58,237,0.5);}
+.bar-median{background:rgba(255,255,255,0.15);}
+.velocity-val{font-size:0.82rem;font-weight:700;color:var(--text);width:70px;text-align:right;}
+
+/* ─── REVENUE CHART AREA ─── */
+.revenue-scenarios{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.5rem;}
+.scenario-card{
+  border-radius:var(--r-lg);padding:1.5rem;text-align:center;
+  transition:transform var(--transition),box-shadow var(--transition);
+}
+.scenario-card:hover{transform:translateY(-4px);}
+.scenario-bear{background:rgba(255,45,120,0.06);border:1px solid rgba(255,45,120,0.2);}
+.scenario-base{background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.3);}
+.scenario-bull{background:rgba(0,255,157,0.06);border:1px solid rgba(0,255,157,0.2);}
+.scenario-label{font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.5rem;}
+.scenario-bear .scenario-label{color:var(--pink);}
+.scenario-base .scenario-label{color:var(--cyan);}
+.scenario-bull .scenario-label{color:var(--green);}
+.scenario-val{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.8rem,4vw,2.8rem);letter-spacing:0.03em;line-height:1;}
+.scenario-bear .scenario-val{color:var(--pink);}
+.scenario-base .scenario-val{color:var(--cyan);}
+.scenario-bull .scenario-val{color:var(--green);}
+.scenario-when{font-size:0.8rem;color:var(--muted);margin-top:0.4rem;}
+
+/* ─── UNIT ECONOMICS ─── */
+.economics-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:1rem;margin-top:1.5rem;}
+.econ-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.5rem;position:relative;
+  transition:transform var(--transition),box-shadow var(--transition);
+}
+.econ-card:hover{transform:translateY(-3px);box-shadow:0 0 24px rgba(245,200,66,0.15);}
+.econ-metric{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;line-height:1;letter-spacing:0.02em;color:var(--gold);}
+.econ-name{font-size:0.85rem;font-weight:700;color:var(--text);margin-top:0.35rem;}
+.econ-grade{
+  display:inline-block;margin-top:0.5rem;
+  padding:3px 10px;border-radius:999px;font-size:0.7rem;font-weight:700;letter-spacing:0.05em;
+  background:rgba(0,255,157,0.1);color:var(--green);
+}
+.econ-industry{font-size:0.75rem;color:var(--muted);margin-top:0.4rem;}
+
+/* ─── SPEED OF MONEY ─── */
+.speed-list{margin-top:1.5rem;}
+.speed-row{
+  display:flex;align-items:center;gap:1rem;padding:1rem 0;
+  border-bottom:1px solid rgba(255,255,255,0.04);
+}
+.speed-company{font-size:0.9rem;font-weight:600;color:var(--text);width:160px;flex-shrink:0;}
+.speed-bar-bg{flex:1;height:24px;background:rgba(255,255,255,0.04);border-radius:4px;overflow:hidden;}
+.speed-bar-fill{height:100%;display:flex;align-items:center;padding-left:10px;font-size:0.75rem;font-weight:700;color:#000;}
+.speed-months{font-size:0.85rem;color:var(--muted);width:80px;text-align:right;flex-shrink:0;}
+
+/* ─── FIVE FORCES ─── */
+.forces-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:1.25rem;margin-top:1.5rem;}
+.force-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.5rem;
+  display:flex;gap:1rem;
+  transition:transform var(--transition),border-color var(--transition);
+}
+.force-card:hover{transform:translateY(-3px);border-color:rgba(0,212,255,0.3);}
+.force-num{
+  font-family:'Bebas Neue',sans-serif;font-size:2.5rem;line-height:1;
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  flex-shrink:0;
+}
+.force-body{}
+.force-title{font-size:1rem;font-weight:700;color:var(--text);}
+.force-desc{font-size:0.82rem;color:var(--muted);margin-top:0.3rem;}
+.force-tag{
+  display:inline-block;margin-top:0.6rem;
+  padding:3px 10px;border-radius:999px;font-size:0.68rem;font-weight:700;letter-spacing:0.05em;
+  background:rgba(0,212,255,0.1);color:var(--cyan);
+}
+
+/* ─── TEAM ─── */
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:1.25rem;margin-top:1.5rem;}
+.team-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.75rem;
+  transition:transform var(--transition),box-shadow var(--transition);
+}
+.team-card:hover{transform:translateY(-4px);box-shadow:var(--glow-purple);}
+.team-avatar{
+  width:56px;height:56px;border-radius:50%;
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:#000;margin-bottom:1rem;
+}
+.team-name{font-size:1.05rem;font-weight:700;color:var(--text);}
+.team-title{font-size:0.8rem;color:var(--cyan);font-weight:600;margin-top:0.2rem;}
+.team-desc{font-size:0.82rem;color:var(--muted);margin-top:0.75rem;line-height:1.6;}
+
+/* ─── PARTNERSHIPS ─── */
+.partner-hub{
+  display:grid;place-items:center;margin:2rem 0;position:relative;
+}
+.partner-center{
+  width:100px;height:100px;border-radius:50%;
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',sans-serif;font-size:0.85rem;text-align:center;color:#000;
+  box-shadow:var(--glow-cyan);z-index:2;position:relative;
+  font-weight:700;line-height:1.2;padding:10px;
+}
+.partners-ring{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;margin-top:1.5rem;}
+.partner-pill{
+  padding:10px 20px;background:var(--surface);border:1px solid var(--border);border-radius:999px;
+  font-size:0.85rem;font-weight:600;color:var(--text);
+  transition:border-color var(--transition),box-shadow var(--transition);
+}
+.partner-pill:hover{border-color:rgba(0,212,255,0.4);box-shadow:var(--glow-cyan);}
+.partner-pill span{font-size:0.72rem;color:var(--muted);display:block;margin-top:1px;}
+
+/* ─── ASK SECTION ─── */
+.ask-hero{
+  text-align:center;background:linear-gradient(135deg,rgba(0,212,255,0.05),rgba(124,58,237,0.05));
+  border:1px solid rgba(0,212,255,0.2);border-radius:var(--r-xl);padding:3rem 2rem;margin-bottom:2rem;
+}
+.ask-amount{
+  font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,8vw,6rem);letter-spacing:0.04em;
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:0.25rem;
+}
+.ask-tag{font-size:1rem;color:var(--muted);font-weight:300;}
+.use-of-funds{margin-top:2rem;}
+.fund-row{display:flex;align-items:center;gap:1rem;margin-bottom:0.75rem;}
+.fund-label{font-size:0.85rem;font-weight:600;color:var(--text);width:170px;flex-shrink:0;}
+.fund-bar-bg{flex:1;height:12px;background:rgba(255,255,255,0.05);border-radius:6px;overflow:hidden;}
+.fund-bar-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--cyan),var(--purple));}
+.fund-pct{font-size:0.85rem;font-weight:700;color:var(--cyan);width:40px;text-align:right;}
+.ask-proof{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:1rem;margin-top:1.5rem;}
+.proof-item{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:1.25rem;
+  display:flex;gap:12px;align-items:flex-start;
+}
+.proof-check{color:var(--green);font-size:1.1rem;flex-shrink:0;margin-top:2px;}
+.proof-text{font-size:0.85rem;color:var(--text);}
+
+/* ─── CLIENTS ─── */
+.clients-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:1rem;margin-top:1.5rem;}
+.client-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:1.25rem;
+  transition:border-color var(--transition),box-shadow var(--transition);
+}
+.client-card:hover{border-color:rgba(0,212,255,0.3);box-shadow:var(--glow-cyan);}
+.client-name{font-size:1rem;font-weight:700;color:var(--text);}
+.client-status{
+  display:inline-block;padding:2px 8px;border-radius:999px;font-size:0.68rem;font-weight:700;
+  letter-spacing:0.06em;text-transform:uppercase;margin-top:0.4rem;
+}
+.status-production{background:rgba(0,255,157,0.12);color:var(--green);}
+.status-enterprise{background:rgba(0,212,255,0.12);color:var(--cyan);}
+.status-technical{background:rgba(124,58,237,0.12);color:var(--purple);}
+.client-desc{font-size:0.78rem;color:var(--muted);margin-top:0.5rem;}
+
+/* ─── CLOSING MANIFESTO ─── */
+.manifesto{
+  text-align:center;padding:5rem 2rem;max-width:900px;margin:0 auto;
+}
+.manifesto-line{
+  font-family:'Bebas Neue',sans-serif;font-size:clamp(1.6rem,4vw,2.8rem);
+  letter-spacing:0.04em;line-height:1.1;color:var(--muted);
+  transition:color 0.4s;margin-bottom:0.5rem;
+}
+.manifesto-line.accent{color:var(--cyan);}
+.manifesto-line:last-of-type{color:var(--text);}
+.manifesto-cta{margin-top:3rem;}
+
+/* ─── DIVIDER ─── */
+.section-divider{
+  height:1px;max-width:1200px;margin:0 auto;
+  background:linear-gradient(90deg,transparent,rgba(0,212,255,0.15),transparent);
+}
+
+/* ─── REVEAL ANIMATIONS ─── */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 0.7s ease,transform 0.7s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+.reveal-delay-1{transition-delay:0.1s;}
+.reveal-delay-2{transition-delay:0.2s;}
+.reveal-delay-3{transition-delay:0.3s;}
+.reveal-delay-4{transition-delay:0.4s;}
+
+/* ─── FOOTER ─── */
+footer{
+  text-align:center;padding:2rem;
+  border-top:1px solid var(--border);
+  font-size:0.78rem;color:var(--faint);
+}
+footer a{color:var(--cyan);text-decoration:none;}
+footer a:hover{text-decoration:underline;}
+
+/* ─── MOUSE SPOTLIGHT ─── */
+#spotlight{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(600px circle at -9999px -9999px, rgba(0,212,255,0.04), transparent 40%);
+  transition:background 0.1s;
+}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:768px){
+  .nav-links{display:none;}
+  .revenue-scenarios{grid-template-columns:1fr;}
+  .adoption-row{flex-wrap:wrap;}
+  .adoption-caption{display:none;}
+  .speed-company{width:90px;font-size:0.8rem;}
+  .fund-label{width:120px;}
+  .matrix-table th:nth-child(3),.matrix-table td:nth-child(3){display:none;}
+}
+</style>
+</head>
+<body>
+<div id="spotlight"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">
+    <svg class="nav-logo-mark" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="AntimatterAI logo mark">
+      <polygon points="16,2 30,28 2,28" fill="none" stroke="#00d4ff" stroke-width="2"/>
+      <polygon points="16,10 23,24 9,24" fill="rgba(0,212,255,0.15)" stroke="#7c3aed" stroke-width="1.5"/>
+      <circle cx="16" cy="16" r="2.5" fill="#00d4ff"/>
+    </svg>
+    AntimatterAI
+  </a>
+  <div class="nav-links">
+    <a href="#market" class="nav-link">Market</a>
+    <a href="#products" class="nav-link">Products</a>
+    <a href="#economics" class="nav-link">Economics</a>
+    <a href="#team" class="nav-link">Team</a>
+    <a href="#ask" class="nav-link">The Ask</a>
+  </div>
+  <a href="https://antimatterai-investment-portal.vercel.app/#/" target="_blank" rel="noopener noreferrer" class="nav-cta">Investor Portal →</a>
+</nav>
+
+<main>
+
+<!-- HERO -->
+<div class="hero" id="hero">
+  <div class="hero-bg">
+    <div class="hero-grid"></div>
+    <div class="hero-blob" style="width:600px;height:600px;top:-200px;right:-200px;background:rgba(0,212,255,0.07);animation-duration:14s;"></div>
+    <div class="hero-blob" style="width:500px;height:500px;bottom:-150px;left:-150px;background:rgba(124,58,237,0.07);animation-duration:18s;animation-delay:-6s;"></div>
+    <div class="hero-blob" style="width:300px;height:300px;top:40%;left:10%;background:rgba(255,45,120,0.05);animation-duration:10s;animation-delay:-3s;"></div>
+    <canvas id="particleCanvas" style="position:absolute;inset:0;z-index:1;"></canvas>
+  </div>
+  <div class="hero-content">
+    <div class="hero-eyebrow"><span class="hero-eyebrow-dot"></span>Confidential · March 2026 · Series A</div>
+    <h1 class="hero-title">STATE OF<br>DISRUPTION</h1>
+    <p class="hero-sub">The AI industry is being rewritten. <strong>AntimatterAI</strong> isn't watching — it's doing the rewriting.</p>
+    <div class="hero-actions">
+      <a href="#market" class="btn-primary">Explore the Data</a>
+      <a href="https://antimatterai-investment-portal.vercel.app/#/" target="_blank" rel="noopener noreferrer" class="btn-secondary">Access Investor Portal</a>
+    </div>
+  </div>
+  <div class="hero-scroll"><div class="scroll-line"></div>Scroll to Explore</div>
+</div>
+
+<!-- SECTION: AT A GLANCE -->
+<div class="section-divider"></div>
+<section id="market">
+  <div class="section-label">The Disruption at a Glance</div>
+  <h2 class="section-title">Numbers That <span>Demand</span> Attention</h2>
+  <p class="section-sub">Six data points that define the single largest capital formation event in technology history.</p>
+  <div class="stats-grid">
+    <div class="stat-card reveal">
+      <div class="stat-value" data-count="2.52" data-suffix="T" data-prefix="$" data-decimals="2">$0T</div>
+      <div class="stat-label">Global AI Spend 2026</div>
+      <div class="stat-source">Source: Gartner</div>
+    </div>
+    <div class="stat-card reveal reveal-delay-1">
+      <div class="stat-value" data-count="44" data-suffix="%" data-prefix="">0%</div>
+      <div class="stat-label">YoY AI Spending Growth</div>
+      <div class="stat-source">Source: Gartner</div>
+    </div>
+    <div class="stat-card reveal reveal-delay-2">
+      <div class="stat-value" data-count="665" data-suffix="B" data-prefix="$">$0B</div>
+      <div class="stat-label">Big Tech AI Infra Spend 2026</div>
+      <div class="stat-source">Source: Morgan Stanley</div>
+    </div>
+    <div class="stat-card reveal reveal-delay-3">
+      <div class="stat-value" data-count="64" data-suffix="%" data-prefix="">0%</div>
+      <div class="stat-label">Organizations in Active AI Use</div>
+      <div class="stat-source">Source: McKinsey</div>
+    </div>
+    <div class="stat-card reveal reveal-delay-4">
+      <div class="stat-value" data-count="180" data-suffix="%" data-prefix="">0%</div>
+      <div class="stat-label">YoY Growth in AI Series A</div>
+      <div class="stat-source">Source: PitchBook</div>
+    </div>
+    <div class="stat-card reveal">
+      <div class="stat-value" data-count="76" data-suffix="B+" data-prefix="$">$0B+</div>
+      <div class="stat-label">US AI Startup Mega-Rounds 2025</div>
+      <div class="stat-source">Source: Crunchbase</div>
+    </div>
+  </div>
+  <div class="quote-block reveal">
+    <p>"The question is not whether AI will transform everything. <strong>It already has.</strong>"</p>
+  </div>
+</section>
+
+<!-- SECTION: $2.52T WAVE -->
+<div class="section-divider"></div>
+<section id="ai-wave">
+  <div class="section-label">The $2.52 Trillion Wave</div>
+  <h2 class="section-title">Global AI Spending <span>2025–2027</span></h2>
+  <p class="section-sub">AntimatterAI operates across 3 of the 5 fastest-growing segments. Source: Gartner.</p>
+  <div class="charts-2col">
+    <div class="chart-wrap reveal">
+      <div class="chart-title">Total AI Spend by Year ($T)</div>
+      <canvas id="spendChart" height="260"></canvas>
+      <div class="chart-source">Gartner 2025–2027 projections</div>
+    </div>
+    <div class="chart-wrap reveal reveal-delay-2">
+      <div class="chart-title">Agentic AI Adoption Curve</div>
+      <div class="adoption-track">
+        <div class="adoption-row">
+          <div class="adoption-label">2024</div>
+          <div class="adoption-bar-bg"><div class="adoption-bar-fill bar-us" data-width="1" style="background:linear-gradient(90deg,#7c3aed,#00d4ff);">&lt;1%</div></div>
+          <div class="adoption-caption">of enterprise apps</div>
+        </div>
+        <div class="adoption-row">
+          <div class="adoption-label">2026</div>
+          <div class="adoption-bar-bg"><div class="adoption-bar-fill bar-us" data-width="15" style="background:linear-gradient(90deg,#7c3aed,#00d4ff);">~15%</div></div>
+          <div class="adoption-caption">current adoption (est.)</div>
+        </div>
+        <div class="adoption-row">
+          <div class="adoption-label">2028</div>
+          <div class="adoption-bar-bg"><div class="adoption-bar-fill bar-us" data-width="33" style="background:linear-gradient(90deg,#00d4ff,#00ff9d);">33%</div></div>
+          <div class="adoption-caption">Gartner prediction</div>
+        </div>
+      </div>
+      <div class="charts-2col" style="margin-top:1rem;gap:0.75rem;">
+        <div style="background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.15);border-radius:8px;padding:1rem;">
+          <div style="font-size:1.4rem;font-family:'Bebas Neue',sans-serif;color:var(--cyan);">48.5%</div>
+          <div style="font-size:0.75rem;color:var(--muted);">CAGR Multi-agent Systems</div>
+        </div>
+        <div style="background:rgba(124,58,237,0.06);border:1px solid rgba(124,58,237,0.15);border-radius:8px;padding:1rem;">
+          <div style="font-size:1.4rem;font-family:'Bebas Neue',sans-serif;color:var(--purple);">62.7%</div>
+          <div style="font-size:0.75rem;color:var(--muted);">CAGR Vertical AI Agents</div>
+        </div>
+      </div>
+      <div class="chart-source">Deloitte 2030 estimates</div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: VENDOR MATRIX / PERFECT SCORE -->
+<div class="section-divider"></div>
+<section id="matrix">
+  <div class="section-label">Vendor Matrix Dominance</div>
+  <h2 class="section-title">The <span>Only</span> Perfect Score</h2>
+  <p class="section-sub">25 out of 25. No competitor comes close. Every company above has fewer products and more funding.</p>
+  <div class="chart-wrap reveal" style="overflow-x:auto;">
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th>Company</th>
+          <th>Score</th>
+          <th>Vs. Max</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="highlight-row">
+          <td class="company-name">⚡ AntimatterAI</td>
+          <td><div class="score-bar-wrap score-perfect"><div class="score-bar-bg"><div class="score-bar-fill" data-width="100" style="width:0%;"></div></div><span class="score-num">25/25</span></div></td>
+          <td>100%</td>
+          <td><span class="product-badge badge-live">Perfect</span></td>
+        </tr>
+        <tr><td>Sierra</td><td><div class="score-bar-wrap score-normal"><div class="score-bar-bg"><div class="score-bar-fill" data-width="76" style="width:0%;"></div></div><span class="score-num">19/25</span></div></td><td>76%</td><td>—</td></tr>
+        <tr><td>Microsoft</td><td><div class="score-bar-wrap score-normal"><div class="score-bar-bg"><div class="score-bar-fill" data-width="68" style="width:0%;"></div></div><span class="score-num">17/25</span></div></td><td>68%</td><td>—</td></tr>
+        <tr><td>Google</td><td><div class="score-bar-wrap score-normal"><div class="score-bar-bg"><div class="score-bar-fill" data-width="64" style="width:0%;"></div></div><span class="score-num">16/25</span></div></td><td>64%</td><td>—</td></tr>
+        <tr><td>Cognigy</td><td><div class="score-bar-wrap score-normal"><div class="score-bar-bg"><div class="score-bar-fill" data-width="64" style="width:0%;"></div></div><span class="score-num">16/25</span></div></td><td>64%</td><td>—</td></tr>
+        <tr><td>Amazon</td><td><div class="score-bar-wrap score-normal"><div class="score-bar-bg"><div class="score-bar-fill" data-width="60" style="width:0%;"></div></div><span class="score-num">15/25</span></div></td><td>60%</td><td>—</td></tr>
+        <tr><td>Kore.ai</td><td><div class="score-bar-wrap score-normal"><div class="score-bar-bg"><div class="score-bar-fill" data-width="56" style="width:0%;"></div></div><span class="score-num">14/25</span></div></td><td>56%</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pillars-grid" style="margin-top:2rem;">
+    <div class="section-label" style="grid-column:1/-1;margin-bottom:0;">The Five Pillars of 25/25</div>
+    <div class="pillar-card reveal"><div class="pillar-num">1</div><div class="pillar-title">Framework Core</div><div class="pillar-desc">Full-stack agentic AI architecture</div></div>
+    <div class="pillar-card reveal reveal-delay-1"><div class="pillar-num">2</div><div class="pillar-title">Deployment Options</div><div class="pillar-desc">VPC, on-prem, edge, cloud — all supported</div></div>
+    <div class="pillar-card reveal reveal-delay-2"><div class="pillar-num">3</div><div class="pillar-title">Provider Abstraction</div><div class="pillar-desc">Model-agnostic: swap any LLM provider</div></div>
+    <div class="pillar-card reveal reveal-delay-3"><div class="pillar-num">4</div><div class="pillar-title">Governance Layer</div><div class="pillar-desc">Enterprise-grade security & compliance</div></div>
+    <div class="pillar-card reveal reveal-delay-4"><div class="pillar-num">5</div><div class="pillar-title">Edge + GenUI</div><div class="pillar-desc">Exclusive capabilities — no competitor offers both</div></div>
+  </div>
+</section>
+
+<!-- SECTION: PRODUCTS -->
+<div class="section-divider"></div>
+<section id="products">
+  <div class="section-label">Ten Weapons. One Framework.</div>
+  <h2 class="section-title">Zero Competitors <span>Match This</span></h2>
+  <p class="section-sub">Every product is live or in validated pipeline. Not vaporware — production-deployed.</p>
+  <div class="products-grid">
+    <div class="product-card reveal"><div class="product-icon">⚛️</div><div class="product-name">ATOM Core Hub</div><div class="product-desc">Full-stack AI platform — the central intelligence layer</div><span class="product-badge badge-live">Live</span></div>
+    <div class="product-card reveal reveal-delay-1"><div class="product-icon">🏢</div><div class="product-name">ATOM Enterprise</div><div class="product-desc">Full-stack AI platform — enterprise deployment framework</div><span class="product-badge badge-live">Live</span></div>
+    <div class="product-card reveal reveal-delay-2"><div class="product-icon">🎤</div><div class="product-name">ATOM Voice Agent</div><div class="product-desc">Empathic voice via Hume EVI — real emotional intelligence</div><span class="product-badge badge-live">Live</span></div>
+    <div class="product-card reveal reveal-delay-3"><div class="product-icon">🧠</div><div class="product-name">ATOM IntentIQ</div><div class="product-desc">Intent classification engine — know what users want before they ask</div><span class="product-badge badge-live">Live</span></div>
+    <div class="product-card reveal reveal-delay-4"><div class="product-icon">🌐</div><div class="product-name">ATOM Browser</div><div class="product-desc">AI-native browsing — agents that see and act on the web</div><span class="product-badge badge-live">Live</span></div>
+    <div class="product-card reveal"><div class="product-icon">🏥</div><div class="product-name">ClinixAI</div><div class="product-desc">Healthcare AI RCM — $4M+ active pipeline, $262B market</div><span class="product-badge badge-pipeline">$4M+ Pipeline</span></div>
+    <div class="product-card reveal reveal-delay-1"><div class="product-icon">🔬</div><div class="product-name">MoleculeAI</div><div class="product-desc">Drug discovery AI — operating in an $85B market</div><span class="product-badge badge-pipeline">$85B Market</span></div>
+    <div class="product-card reveal reveal-delay-2"><div class="product-icon">🎬</div><div class="product-name">Vidzee</div><div class="product-desc">AI video platform — generative media at enterprise scale</div><span class="product-badge badge-live">Live</span></div>
+    <div class="product-card reveal reveal-delay-3"><div class="product-icon">🖥️</div><div class="product-name">GenUI Engine</div><div class="product-desc">Generative UI — ATOM is the ONLY vendor in this category</div><span class="product-badge badge-live">Exclusive</span></div>
+    <div class="product-card reveal reveal-delay-4"><div class="product-icon">🔐</div><div class="product-name">Governance Layer</div><div class="product-desc">Enterprise-grade security & compliance — EU AI Act ready</div><span class="product-badge badge-live">Live</span></div>
+  </div>
+
+  <div style="margin-top:3rem;">
+    <div class="section-label">IP Replacement Cost Analysis</div>
+    <div class="chart-wrap reveal" style="overflow-x:auto;">
+      <table class="ip-table">
+        <thead><tr><th>Product</th><th>Replacement Cost</th><th>Scale</th></tr></thead>
+        <tbody>
+          <tr><td>ATOM Framework</td><td class="ip-cost">$15M – $25M</td><td><div class="ip-bar-bg"><div class="ip-bar-fill" data-width="100" style="width:0%;height:100%;"></div></div></td></tr>
+          <tr><td>GenUI Engine</td><td class="ip-cost">$8M – $12M</td><td><div class="ip-bar-bg"><div class="ip-bar-fill" data-width="48" style="width:0%;height:100%;"></div></div></td></tr>
+          <tr><td>ClinixAI RCM</td><td class="ip-cost">$10M – $18M</td><td><div class="ip-bar-bg"><div class="ip-bar-fill" data-width="72" style="width:0%;height:100%;"></div></div></td></tr>
+          <tr><td>MoleculeAI</td><td class="ip-cost">$5M – $10M</td><td><div class="ip-bar-bg"><div class="ip-bar-fill" data-width="40" style="width:0%;height:100%;"></div></div></td></tr>
+          <tr><td>ATOM Voice</td><td class="ip-cost">$3M – $5M</td><td><div class="ip-bar-bg"><div class="ip-bar-fill" data-width="20" style="width:0%;height:100%;"></div></div></td></tr>
+          <tr><td>ATOM Browser</td><td class="ip-cost">$4M – $7M</td><td><div class="ip-bar-bg"><div class="ip-bar-fill" data-width="28" style="width:0%;height:100%;"></div></div></td></tr>
+          <tr class="total-row"><td><strong>TOTAL</strong></td><td class="ip-cost" style="color:var(--cyan);">$45M – $77M</td><td style="font-size:0.8rem;color:var(--muted);">You pay $60M. Buy at replacement cost.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: CLINIXAI -->
+<div class="section-divider"></div>
+<section id="clinix">
+  <div class="section-label">ClinixAI</div>
+  <h2 class="section-title">Disrupting a <span>$262B</span> Problem</h2>
+  <p class="section-sub">3–5× faster than top quartile across every single pipeline velocity metric.</p>
+  <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);">
+    <div class="stat-card reveal"><div class="stat-value">$4M+</div><div class="stat-label">Pipeline</div></div>
+    <div class="stat-card reveal reveal-delay-1"><div class="stat-value">180</div><div class="stat-label">Days to $4M</div></div>
+    <div class="stat-card reveal reveal-delay-2"><div class="stat-value">78%</div><div class="stat-label">Doc Reduction</div></div>
+    <div class="stat-card reveal reveal-delay-3"><div class="stat-value">100%</div><div class="stat-label">X12 Coverage</div></div>
+  </div>
+  <div class="velocity-grid">
+    <div class="velocity-card reveal">
+      <div class="velocity-label">Time to $1M Pipeline</div>
+      <div class="velocity-row"><div class="velocity-name">ClinixAI</div><div class="velocity-bar-bg"><div class="velocity-bar-fill bar-us" data-width="100" style="width:0%;"></div></div><div class="velocity-val" style="color:var(--cyan);">90 days</div></div>
+      <div class="velocity-row"><div class="velocity-name">Top Quartile</div><div class="velocity-bar-bg"><div class="velocity-bar-fill bar-q1" data-width="66" style="width:0%;"></div></div><div class="velocity-val">6–9 mo</div></div>
+      <div class="velocity-row"><div class="velocity-name">Industry Median</div><div class="velocity-bar-bg"><div class="velocity-bar-fill bar-median" data-width="33" style="width:0%;"></div></div><div class="velocity-val">12–18 mo</div></div>
+    </div>
+    <div class="velocity-card reveal reveal-delay-1">
+      <div class="velocity-label">Time to $4M Pipeline</div>
+      <div class="velocity-row"><div class="velocity-name">ClinixAI</div><div class="velocity-bar-bg"><div class="velocity-bar-fill bar-us" data-width="100" style="width:0%;"></div></div><div class="velocity-val" style="color:var(--cyan);">180 days</div></div>
+      <div class="velocity-row"><div class="velocity-name">Top Quartile</div><div class="velocity-bar-bg"><div class="velocity-bar-fill bar-q1" data-width="50" style="width:0%;"></div></div><div class="velocity-val">12–18 mo</div></div>
+      <div class="velocity-row"><div class="velocity-name">Industry Median</div><div class="velocity-bar-bg"><div class="velocity-bar-fill bar-median" data-width="25" style="width:0%;"></div></div><div class="velocity-val">24–36 mo</div></div>
+    </div>
+    <div class="velocity-card reveal reveal-delay-2">
+      <div class="velocity-label">Demo-to-POC Rate</div>
+      <div class="velocity-row"><div class="velocity-name">ClinixAI</div><div class="velocity-bar-bg"><div class="velocity-bar-fill bar-us" data-width="100" style="width:0%;"></div></div><div class="velocity-val" style="color:var(--cyan);">62%</div></div>
+      <div class="velocity-row"><div class="velocity-name">Top Quartile</div><div class="velocity-bar-bg"><div class="velocity-bar-fill bar-q1" data-width="72" style="width:0%;"></div></div><div class="velocity-val">40–50%</div></div>
+      <div class="velocity-row"><div class="velocity-name">Industry Median</div><div class="velocity-bar-bg"><div class="velocity-bar-fill bar-median" data-width="43" style="width:0%;"></div></div><div class="velocity-val">25–30%</div></div>
+    </div>
+    <div class="velocity-card reveal reveal-delay-3">
+      <div class="velocity-label">Sales Cycle (shorter = better)</div>
+      <div class="velocity-row"><div class="velocity-name">ClinixAI</div><div class="velocity-bar-bg"><div class="velocity-bar-fill bar-us" data-width="38" style="width:0%;"></div></div><div class="velocity-val" style="color:var(--cyan);">45 days</div></div>
+      <div class="velocity-row"><div class="velocity-name">Top Quartile</div><div class="velocity-bar-bg"><div class="velocity-bar-fill bar-q1" data-width="56" style="width:0%;"></div></div><div class="velocity-val">60–75 days</div></div>
+      <div class="velocity-row"><div class="velocity-name">Industry Median</div><div class="velocity-bar-bg"><div class="velocity-bar-fill bar-median" data-width="100" style="width:0%;"></div></div><div class="velocity-val">90–120 days</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: REVENUE MODEL -->
+<div class="section-divider"></div>
+<section id="revenue">
+  <div class="section-label">The Five-Year Revenue Model</div>
+  <h2 class="section-title">From Zero to <span>$276M</span></h2>
+  <p class="section-sub">Built on the Rule of 78 — every new subscriber compounds monthly. Gross margin 78–85%.</p>
+  <div class="charts-2col">
+    <div class="chart-wrap reveal">
+      <div class="chart-title">Annual Revenue Projection ($M)</div>
+      <canvas id="revenueChart" height="280"></canvas>
+      <div class="chart-source">Based on AntimatterAI internal model, Rule of 78 compounding</div>
+    </div>
+    <div>
+      <div class="revenue-scenarios reveal reveal-delay-1">
+        <div class="scenario-card scenario-bear">
+          <div class="scenario-label">Bear Case</div>
+          <div class="scenario-val">$60M</div>
+          <div class="scenario-when">IP Floor Valuation</div>
+        </div>
+        <div class="scenario-card scenario-base">
+          <div class="scenario-label">Base Case</div>
+          <div class="scenario-val">$100M+</div>
+          <div class="scenario-when">18 Months</div>
+        </div>
+        <div class="scenario-card scenario-bull">
+          <div class="scenario-label">Bull Case</div>
+          <div class="scenario-val">$250M+</div>
+          <div class="scenario-when">24 Months</div>
+        </div>
+      </div>
+      <div class="chart-wrap reveal reveal-delay-2" style="margin-top:1.25rem;">
+        <div class="chart-title">Speed to $100M ARR (Months)</div>
+        <div class="speed-list">
+          <div class="speed-row"><div class="speed-company" style="color:var(--cyan);font-weight:800;">AntimatterAI</div><div class="speed-bar-bg"><div class="speed-bar-fill" data-width="50" style="width:0%;background:linear-gradient(90deg,var(--cyan),var(--green));">Weeks</div></div><div class="speed-months" style="color:var(--cyan);">~Weeks</div></div>
+          <div class="speed-row"><div class="speed-company">Manus</div><div class="speed-bar-bg"><div class="speed-bar-fill" data-width="33" style="width:0%;background:var(--purple);">8 mo</div></div><div class="speed-months">8 mo</div></div>
+          <div class="speed-row"><div class="speed-company">Lovable</div><div class="speed-bar-bg"><div class="speed-bar-fill" data-width="33" style="width:0%;background:var(--purple);">8 mo</div></div><div class="speed-months">8 mo</div></div>
+          <div class="speed-row"><div class="speed-company">Cursor</div><div class="speed-bar-bg"><div class="speed-bar-fill" data-width="50" style="width:0%;background:var(--faint);">12 mo</div></div><div class="speed-months">12 mo</div></div>
+          <div class="speed-row"><div class="speed-company">Sierra</div><div class="speed-bar-bg"><div class="speed-bar-fill" data-width="86" style="width:0%;background:var(--faint);">21 mo</div></div><div class="speed-months">21 mo</div></div>
+          <div class="speed-row"><div class="speed-company">Traditional SaaS</div><div class="speed-bar-bg"><div class="speed-bar-fill" data-width="100" style="width:0%;background:rgba(255,45,120,0.4);">7–10 yrs</div></div><div class="speed-months">7–10 yrs</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: UNIT ECONOMICS -->
+<div class="section-divider"></div>
+<section id="economics">
+  <div class="section-label">Unit Economics</div>
+  <h2 class="section-title">Numbers That Make <span>VCs Salivate</span></h2>
+  <p class="section-sub">Every single metric is top quartile or better. This isn't coincidence — it's architecture.</p>
+  <div class="economics-grid">
+    <div class="econ-card reveal"><div class="econ-metric" data-count="17.9" data-suffix=":1" data-decimals="1">0:1</div><div class="econ-name">LTV:CAC Ratio</div><span class="econ-grade">Exceptional</span><div class="econ-industry">Industry: 5–10:1</div></div>
+    <div class="econ-card reveal reveal-delay-1"><div class="econ-metric" data-count="1.6" data-suffix=" mo" data-decimals="1">0 mo</div><div class="econ-name">CAC Payback</div><span class="econ-grade">Elite</span><div class="econ-industry">Industry: 12–18 mo</div></div>
+    <div class="econ-card reveal reveal-delay-2"><div class="econ-metric" data-count="130" data-suffix="%">0%</div><div class="econ-name">Net Revenue Retention</div><span class="econ-grade">Top Quartile</span><div class="econ-industry">Industry: 120–140%</div></div>
+    <div class="econ-card reveal reveal-delay-3"><div class="econ-metric">78–85%</div><div class="econ-name">Gross Margin</div><span class="econ-grade">Top Quartile</span><div class="econ-industry">Industry: 70–85%</div></div>
+    <div class="econ-card reveal reveal-delay-4"><div class="econ-metric" data-count="42" data-suffix="%">0%</div><div class="econ-name">EBITDA Margin Yr 3</div><span class="econ-grade">Best-in-Class</span><div class="econ-industry">Industry: 10–30%</div></div>
+    <div class="econ-card reveal"><div class="econ-metric" data-count="120" data-suffix="%">0%</div><div class="econ-name">Rule of 40</div><span class="econ-grade">Elite</span><div class="econ-industry">Industry: &gt;40%</div></div>
+  </div>
+  <div class="charts-2col" style="margin-top:2rem;">
+    <div class="chart-wrap reveal">
+      <div class="chart-title">Capital Efficiency — Year 3 ARR vs. Capital Raised</div>
+      <canvas id="capitalChart" height="260"></canvas>
+      <div class="chart-source">AntimatterAI achieves comparable ARR with 98% less capital</div>
+    </div>
+    <div class="chart-wrap reveal reveal-delay-2">
+      <div class="chart-title">Unit Economics vs. Industry</div>
+      <canvas id="radarChart" height="260"></canvas>
+      <div class="chart-source">Normalized to industry top-quartile benchmarks</div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: CLIENTS -->
+<div class="section-divider"></div>
+<section id="clients">
+  <div class="section-label">Fortune 500 Clients</div>
+  <h2 class="section-title">Production Systems. <span>Real Data.</span></h2>
+  <p class="section-sub">These are not pilots. These are production systems processing real business data at Fortune 500 scale.</p>
+  <div class="clients-grid">
+    <div class="client-card reveal"><div class="client-name">Lowe's</div><span class="client-status status-production">Production</span><div class="client-desc">Multi-agent supply chain, 1,700+ stores</div></div>
+    <div class="client-card reveal reveal-delay-1"><div class="client-name">Cognizant</div><span class="client-status status-production">Production</span><div class="client-desc">AI ops for 350,000+ employees</div></div>
+    <div class="client-card reveal reveal-delay-2"><div class="client-name">Trimble</div><span class="client-status status-production">Production</span><div class="client-desc">Construction & engineering AI</div></div>
+    <div class="client-card reveal reveal-delay-3"><div class="client-name">E2open</div><span class="client-status status-production">Production</span><div class="client-desc">Fortune 100 supply chain logistics</div></div>
+    <div class="client-card reveal"><div class="client-name">Toyota</div><span class="client-status status-enterprise">Enterprise</span><div class="client-desc">Manufacturing process intelligence</div></div>
+    <div class="client-card reveal reveal-delay-1"><div class="client-name">OWASP</div><span class="client-status status-technical">Technical</span><div class="client-desc">AI security standards, 2.5M+ monthly visitors</div></div>
+    <div class="client-card reveal reveal-delay-2"><div class="client-name">Injazat</div><span class="client-status status-enterprise">Enterprise</span><div class="client-desc">UAE government digital transformation</div></div>
+  </div>
+</section>
+
+<!-- SECTION: FIVE FORCES -->
+<div class="section-divider"></div>
+<section id="forces">
+  <div class="section-label">Five Forces Converging</div>
+  <h2 class="section-title">All Favoring <span>AntimatterAI</span></h2>
+  <p class="section-sub">Five macro tailwinds that didn't exist 24 months ago — and only one company is positioned at every intersection.</p>
+  <div class="forces-grid">
+    <div class="force-card reveal"><div class="force-num">1</div><div class="force-body"><div class="force-title">Agentic AI Inflection</div><div class="force-desc">33% by 2028 (up from &lt;1% in 2024). The fastest technology adoption curve in enterprise history.</div><span class="force-tag">→ NOW</span></div></div>
+    <div class="force-card reveal reveal-delay-1"><div class="force-num">2</div><div class="force-body"><div class="force-title">Healthcare Regulatory Tailwind</div><div class="force-desc">CMS mandating automation 2026 — every healthcare system in America needs ClinixAI.</div><span class="force-tag">→ 2026</span></div></div>
+    <div class="force-card reveal reveal-delay-2"><div class="force-num">3</div><div class="force-body"><div class="force-title">Capital Market Flood</div><div class="force-desc">$2.52T global AI spend creating a winner-takes-all race for enterprise AI infrastructure.</div><span class="force-tag">→ NOW</span></div></div>
+    <div class="force-card reveal reveal-delay-3"><div class="force-num">4</div><div class="force-body"><div class="force-title">Data Sovereignty Wave</div><div class="force-desc">75% top-3 procurement criterion. EU AI Act 2026 forces VPC/on-prem deployment — ATOM's default.</div><span class="force-tag">→ 2026</span></div></div>
+    <div class="force-card reveal reveal-delay-4"><div class="force-num">5</div><div class="force-body"><div class="force-title">GenUI Category Creation</div><div class="force-desc">ATOM is the ONLY vendor in Generative UI. Category leaders capture 60–80% of market value.</div><span class="force-tag">→ ONLY US</span></div></div>
+  </div>
+</section>
+
+<!-- SECTION: TEAM -->
+<div class="section-divider"></div>
+<section id="team">
+  <div class="section-label">Built By Operators, Not Academics</div>
+  <h2 class="section-title">Self-Funded. <span>Self-Built.</span></h2>
+  <p class="section-sub">99+ projects delivered. $0 external capital. Every line of code, every client, every product — earned.</p>
+  <div class="team-grid">
+    <div class="team-card reveal">
+      <div class="team-avatar">BO</div>
+      <div class="team-name">Ben O'Leary</div>
+      <div class="team-title">Co-Founder & Chief Quantum Officer</div>
+      <div class="team-desc">Autistic systems thinker and architect of AntimatterAI's quantum philosophy. Visionary behind the 10-product strategy. Strategic architect of disruption.</div>
+    </div>
+    <div class="team-card reveal reveal-delay-1">
+      <div class="team-avatar">PW</div>
+      <div class="team-name">Paul Wallace</div>
+      <div class="team-title">Co-Founder, Managing Partner & CTO</div>
+      <div class="team-desc">ex-Cognizant · ex-Hannibal AI CEO. Architect of the ATOM framework. 20+ years enterprise engineering. The engine behind the machine.</div>
+    </div>
+    <div class="team-card reveal reveal-delay-2">
+      <div class="team-avatar">MB</div>
+      <div class="team-name">Matt Bravo</div>
+      <div class="team-title">Co-Founder & General Partner, Design & Technology</div>
+      <div class="team-desc">GenUI Creator — design-led technologist. Creator of the GenUI concept and ATOM's visual intelligence layer. The future of UI is his invention.</div>
+    </div>
+  </div>
+
+  <!-- PARTNERSHIPS -->
+  <div style="margin-top:3rem;">
+    <div class="section-label">The Partnership Fortress</div>
+    <p class="section-sub" style="margin-bottom:1.5rem;">Strategic alliances accelerating without dilution.</p>
+    <div class="partners-ring">
+      <div class="partner-pill">Akamai / Linode<span>Infrastructure · Edge Compute</span></div>
+      <div class="partner-pill">Stedi<span>Healthcare EDI · X12 Processing</span></div>
+      <div class="partner-pill">Hume AI<span>Voice/Emotion · Empathic Interface</span></div>
+      <div class="partner-pill">F1 Teams<span>Racing · Edge Inference</span></div>
+      <div class="partner-pill">Thesys.dev<span>Generative UI · C1 API Platform</span></div>
+      <div class="partner-pill">arXiv<span>Research & Publications</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: THE ASK -->
+<div class="section-divider"></div>
+<section id="ask">
+  <div class="section-label">Series A</div>
+  <h2 class="section-title">The <span>Ask</span></h2>
+  <p class="section-sub">One entry point. One window. Zero dilution to date.</p>
+  <div class="ask-hero reveal">
+    <div style="font-size:0.8rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:0.5rem;">Raise Amount</div>
+    <div class="ask-amount">$10–20M</div>
+    <div class="ask-tag">at $60M Pre-Money Valuation · $0 Prior Dilution</div>
+    <div class="use-of-funds" style="max-width:600px;margin:2rem auto 0;">
+      <div class="fund-row"><div class="fund-label">Engineering</div><div class="fund-bar-bg"><div class="fund-bar-fill" data-width="35" style="width:0%;"></div></div><div class="fund-pct">35%</div></div>
+      <div class="fund-row"><div class="fund-label">Sales & GTM</div><div class="fund-bar-bg"><div class="fund-bar-fill" data-width="30" style="width:0%;"></div></div><div class="fund-pct">30%</div></div>
+      <div class="fund-row"><div class="fund-label">Infrastructure</div><div class="fund-bar-bg"><div class="fund-bar-fill" data-width="15" style="width:0%;"></div></div><div class="fund-pct">15%</div></div>
+      <div class="fund-row"><div class="fund-label">Customer Success</div><div class="fund-bar-bg"><div class="fund-bar-fill" data-width="10" style="width:0%;"></div></div><div class="fund-pct">10%</div></div>
+      <div class="fund-row"><div class="fund-label">G&A</div><div class="fund-bar-bg"><div class="fund-bar-fill" data-width="10" style="width:0%;"></div></div><div class="fund-pct">10%</div></div>
+    </div>
+  </div>
+  <div class="ask-proof reveal">
+    <div class="proof-item"><div class="proof-check">✓</div><div class="proof-text"><strong>10 production products</strong> — no vaporware, no slides-only companies here</div></div>
+    <div class="proof-item"><div class="proof-check">✓</div><div class="proof-text"><strong>25/25 vendor matrix</strong> — the industry's only perfect score</div></div>
+    <div class="proof-item"><div class="proof-check">✓</div><div class="proof-text"><strong>$4M+ ClinixAI pipeline</strong> — first revenue measured in weeks, not years</div></div>
+    <div class="proof-item"><div class="proof-check">✓</div><div class="proof-text"><strong>Fortune 500 client base</strong> — Lowe's, Cognizant, Toyota, E2open, Trimble</div></div>
+    <div class="proof-item"><div class="proof-check">✓</div><div class="proof-text"><strong>$45–77M IP at replacement cost</strong> — you're buying at the floor in a 42% CAGR market</div></div>
+  </div>
+  <div style="text-align:center;margin-top:3rem;">
+    <a href="https://antimatterai-investment-portal.vercel.app/#/" target="_blank" rel="noopener noreferrer" class="btn-primary" style="font-size:1rem;padding:18px 48px;box-shadow:var(--glow-cyan);">
+      Access Full Investor Portal →
+    </a>
+  </div>
+</section>
+
+<!-- CLOSING MANIFESTO -->
+<div class="section-divider"></div>
+<section class="full-bleed" style="padding:0;max-width:none;">
+  <div class="manifesto">
+    <div class="manifesto-line reveal">Companies with ONE product,</div>
+    <div class="manifesto-line reveal reveal-delay-1">in ONE vertical,</div>
+    <div class="manifesto-line reveal reveal-delay-2">with LESS technical depth</div>
+    <div class="manifesto-line reveal reveal-delay-3">are raising hundreds of millions</div>
+    <div class="manifesto-line reveal reveal-delay-4">at billion-dollar valuations.</div>
+    <br>
+    <div class="manifesto-line accent reveal" style="font-size:clamp(1.8rem,5vw,3.5rem);">AntimatterAI has TEN products</div>
+    <div class="manifesto-line accent reveal reveal-delay-1" style="font-size:clamp(1.8rem,5vw,3.5rem);">across THREE high-value verticals</div>
+    <div class="manifesto-line accent reveal reveal-delay-2" style="font-size:clamp(1.8rem,5vw,3.5rem);">with ZERO dilution.</div>
+    <br>
+    <div class="manifesto-line reveal reveal-delay-3" style="font-size:clamp(1rem,2.5vw,1.5rem);color:var(--muted);">The question isn't whether $60M is the right number.</div>
+    <div class="manifesto-line reveal reveal-delay-4" style="font-size:clamp(1rem,2.5vw,1.5rem);color:var(--text);font-weight:600;">The question is how long this entry point remains available.</div>
+    <div class="manifesto-cta reveal">
+      <a href="https://antimatterai-investment-portal.vercel.app/#/" target="_blank" rel="noopener noreferrer" class="btn-primary" style="font-size:1.1rem;padding:20px 60px;box-shadow:0 0 60px rgba(0,212,255,0.3);">
+        Enter the Portal
+      </a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>AntimatterAI · <a href="https://antimatterai.com" target="_blank" rel="noopener noreferrer">antimatterai.com</a> · <a href="https://antimatterai-investment-portal.vercel.app/#/" target="_blank" rel="noopener noreferrer">Investor Portal</a></p>
+  <p style="margin-top:0.5rem;">Confidential — For Qualified Investors Only · March 2026</p>
+</footer>
+
+<script>
+// ─── MOUSE SPOTLIGHT ───
+document.addEventListener('mousemove', e => {
+  const s = document.getElementById('spotlight');
+  s.style.background = `radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, rgba(0,212,255,0.05), transparent 40%)`;
+});
+
+// ─── PARTICLES ───
+(function(){
+  const canvas = document.getElementById('particleCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  function resize(){ canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; }
+  resize(); window.addEventListener('resize', resize);
+  let mx=-9999,my=-9999;
+  canvas.addEventListener('mousemove',e=>{const r=canvas.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;});
+  canvas.addEventListener('mouseleave',()=>{mx=-9999;my=-9999;});
+  const pts = Array.from({length:60},()=>({
+    x:Math.random()*1920,y:Math.random()*900,
+    vx:(Math.random()-0.5)*0.25,vy:(Math.random()-0.5)*0.25,
+    size:Math.random()*1.8+0.6,alpha:Math.random()*0.3+0.08
+  }));
+  function frame(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pts.forEach(p=>{
+      const dx=p.x-mx,dy=p.y-my,dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<130){const f=(130-dist)/130*1.8;p.vx+=(dx/dist)*f*0.08;p.vy+=(dy/dist)*f*0.08;}
+      p.vx*=0.98;p.vy*=0.98;p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=canvas.width;if(p.x>canvas.width)p.x=0;
+      if(p.y<0)p.y=canvas.height;if(p.y>canvas.height)p.y=0;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+      ctx.fillStyle=`rgba(0,212,255,${p.alpha})`;ctx.fill();
+    });
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+// ─── SCROLL REVEAL ───
+const revealObserver = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add('visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+},{threshold:0.12});
+document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+
+// ─── COUNTER ANIMATION ───
+function animateCounter(el){
+  const target = parseFloat(el.dataset.count||'0');
+  const suffix = el.dataset.suffix||'';
+  const prefix = el.dataset.prefix||'';
+  const decimals = parseInt(el.dataset.decimals||'0');
+  const duration = 1600;
+  let start = null;
+  function step(ts){
+    if(!start)start=ts;
+    const p=Math.min((ts-start)/duration,1);
+    const ease = 1-Math.pow(1-p,3);
+    const val = target*ease;
+    el.textContent = prefix+(decimals>0?val.toFixed(decimals):Math.round(val).toLocaleString())+suffix;
+    if(p<1)requestAnimationFrame(step);
+    else el.textContent=prefix+(decimals>0?target.toFixed(decimals):target.toLocaleString())+suffix;
+  }
+  requestAnimationFrame(step);
+}
+const counterObserver = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting && !entry.target.dataset.counted){
+      entry.target.dataset.counted='true';
+      animateCounter(entry.target);
+    }
+  });
+},{threshold:0.5});
+document.querySelectorAll('[data-count]').forEach(el=>counterObserver.observe(el));
+
+// ─── BAR ANIMATIONS ───
+function animateBars(container){
+  container.querySelectorAll('[data-width]').forEach((bar,i)=>{
+    setTimeout(()=>{bar.style.width=bar.dataset.width+'%';},i*60);
+  });
+}
+const barObserver = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting && !entry.target.dataset.barsDone){
+      entry.target.dataset.barsDone='true';
+      animateBars(entry.target);
+    }
+  });
+},{threshold:0.15});
+document.querySelectorAll('.chart-wrap,.velocity-card,.ask-hero,.adoption-track,.speed-list').forEach(el=>barObserver.observe(el));
+
+// ─── SCORE BARS (matrix table) ───
+const scoreObs = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting && !entry.target.dataset.scored){
+      entry.target.dataset.scored='true';
+      entry.target.querySelectorAll('.score-bar-fill').forEach((bar,i)=>{
+        setTimeout(()=>{bar.style.width=bar.dataset.width+'%';bar.style.transition='width 0.8s ease';},i*80);
+      });
+    }
+  });
+},{threshold:0.1});
+const mt = document.querySelector('.matrix-table');
+if(mt) scoreObs.observe(mt);
+
+// ─── NAV ACTIVE STATE ───
+const sections = document.querySelectorAll('section[id], div[id="hero"]');
+const navLinks = document.querySelectorAll('.nav-link');
+const navObserver = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      const id = entry.target.id;
+      navLinks.forEach(link=>{
+        link.classList.toggle('active', link.getAttribute('href')==='#'+id);
+      });
+    }
+  });
+},{threshold:0.4});
+document.querySelectorAll('section[id]').forEach(s=>navObserver.observe(s));
+
+// ─── CHARTS ───
+const chartDefaults = {
+  color:'rgba(229,235,245,0.85)',
+  borderColor:'rgba(0,212,255,0.15)',
+  gridColor:'rgba(255,255,255,0.04)',
+};
+Chart.defaults.color = chartDefaults.color;
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.font.size = 12;
+
+// AI Spend Chart
+const spendCtx = document.getElementById('spendChart');
+if(spendCtx){
+  new Chart(spendCtx, {
+    type:'bar',
+    data:{
+      labels:['2025','2026','2027'],
+      datasets:[
+        {label:'AI Software',data:[900,1366,1800],backgroundColor:'rgba(0,212,255,0.7)',borderRadius:4,stack:'a'},
+        {label:'AI Infrastructure',data:[589,780,780],backgroundColor:'rgba(124,58,237,0.6)',borderRadius:4,stack:'a'},
+        {label:'AI Services',data:[271,384,760],backgroundColor:'rgba(255,45,120,0.5)',borderRadius:4,stack:'a'},
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:true,
+      scales:{
+        x:{grid:{color:chartDefaults.gridColor},ticks:{color:chartDefaults.color}},
+        y:{grid:{color:chartDefaults.gridColor},ticks:{color:chartDefaults.color,callback:v=>'$'+v+'B'}},
+      },
+      plugins:{legend:{labels:{color:chartDefaults.color,boxWidth:12,padding:16}},tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: $${ctx.raw}B`}}}
+    }
+  });
+}
+
+// Revenue Chart
+const revCtx = document.getElementById('revenueChart');
+if(revCtx){
+  new Chart(revCtx,{
+    type:'bar',
+    data:{
+      labels:['Y1','Y2','Y3','Y4','Y5'],
+      datasets:[{
+        label:'Revenue ($M)',
+        data:[36,79,136,204,276],
+        backgroundColor:[
+          'rgba(0,212,255,0.5)','rgba(0,212,255,0.6)','rgba(0,212,255,0.7)','rgba(0,212,255,0.8)','rgba(0,212,255,0.9)'
+        ],
+        borderColor:'rgba(0,212,255,0.9)',
+        borderWidth:1,borderRadius:6,
+      },{
+        label:'Gross Margin %',
+        data:[78,80,82,83,85],
+        type:'line',
+        borderColor:'rgba(0,255,157,0.8)',
+        backgroundColor:'rgba(0,255,157,0.05)',
+        borderWidth:2,pointRadius:4,yAxisID:'y2',tension:0.4,fill:true,
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:true,
+      scales:{
+        x:{grid:{color:chartDefaults.gridColor},ticks:{color:chartDefaults.color}},
+        y:{grid:{color:chartDefaults.gridColor},ticks:{color:chartDefaults.color,callback:v=>'$'+v+'M'},title:{display:true,text:'Revenue',color:chartDefaults.color}},
+        y2:{position:'right',grid:{display:false},ticks:{color:'rgba(0,255,157,0.8)',callback:v=>v+'%'},title:{display:true,text:'Gross Margin',color:'rgba(0,255,157,0.8)'}},
+      },
+      plugins:{legend:{labels:{color:chartDefaults.color,boxWidth:12}}}
+    }
+  });
+}
+
+// Capital Efficiency Chart
+const capCtx = document.getElementById('capitalChart');
+if(capCtx){
+  new Chart(capCtx,{
+    type:'scatter',
+    data:{
+      datasets:[
+        {label:'Sierra',data:[{x:635,y:80}],backgroundColor:'rgba(124,58,237,0.8)',pointRadius:12,pointHoverRadius:14},
+        {label:'UiPath',data:[{x:2000,y:150}],backgroundColor:'rgba(255,45,120,0.8)',pointRadius:12,pointHoverRadius:14},
+        {label:'Cognigy',data:[{x:165,y:37}],backgroundColor:'rgba(250,204,21,0.8)',pointRadius:10,pointHoverRadius:12},
+        {label:'AntimatterAI',data:[{x:15,y:129}],backgroundColor:'rgba(0,212,255,1)',pointRadius:16,pointHoverRadius:18,
+          borderColor:'rgba(0,255,157,0.8)',borderWidth:2},
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:true,
+      scales:{
+        x:{grid:{color:chartDefaults.gridColor},ticks:{color:chartDefaults.color,callback:v=>'$'+v+'M'},title:{display:true,text:'Capital Raised ($M)',color:chartDefaults.color}},
+        y:{grid:{color:chartDefaults.gridColor},ticks:{color:chartDefaults.color,callback:v=>'$'+v+'M'},title:{display:true,text:'Yr3 ARR ($M)',color:chartDefaults.color}},
+      },
+      plugins:{legend:{labels:{color:chartDefaults.color,boxWidth:10}},
+        tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: $${ctx.parsed.x}M raised → $${ctx.parsed.y}M ARR`}}}
+    }
+  });
+}
+
+// Radar Chart
+const radarCtx = document.getElementById('radarChart');
+if(radarCtx){
+  new Chart(radarCtx,{
+    type:'radar',
+    data:{
+      labels:['LTV:CAC','CAC Payback','NRR','Gross Margin','EBITDA Margin','Rule of 40'],
+      datasets:[
+        {label:'AntimatterAI',data:[100,100,93,95,100,100],
+          backgroundColor:'rgba(0,212,255,0.12)',borderColor:'rgba(0,212,255,0.9)',
+          pointBackgroundColor:'rgba(0,212,255,1)',borderWidth:2,pointRadius:4},
+        {label:'Industry Top Quartile',data:[60,55,85,85,60,60],
+          backgroundColor:'rgba(124,58,237,0.06)',borderColor:'rgba(124,58,237,0.5)',
+          pointBackgroundColor:'rgba(124,58,237,0.8)',borderWidth:1.5,pointRadius:3},
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:true,
+      scales:{r:{
+        grid:{color:chartDefaults.gridColor},angleLines:{color:chartDefaults.gridColor},
+        ticks:{display:false},pointLabels:{color:chartDefaults.color,font:{size:11}},
+        min:0,max:100,
+      }},
+      plugins:{legend:{labels:{color:chartDefaults.color,boxWidth:12}}}
+    }
+  });
+}
+</script>
+</body>
+</html>
